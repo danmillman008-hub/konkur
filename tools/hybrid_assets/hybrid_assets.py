@@ -46,6 +46,12 @@ MODEL_FILES = {
     "mfr_decoder.onnx": 20_000_000,   # حدود 30 MB
     "mfr_tokenizer.json": 10_000,     # حدود 39 KB
 }
+# SHA-256 فایل‌های تست‌شده (از public/models همان مخزن). اگر نخواند، فایل رد می‌شود.
+MODEL_SHA256 = {
+    "mfr_encoder.onnx": "5e5141ed5f6e05851b1a38b6df85fe17c1dcb779358729fa707f9ee36b7b9dd9",
+    "mfr_decoder.onnx": "fd0f92d7a012f3dae41e1ac79421aea0ea888b5a66cb3f9a004e424f82f3daed",
+    "mfr_tokenizer.json": "3e2ab757277d22639bec28c9d7972e352d3d1dba223051fa674002dc5ab64df3",
+}
 RESULT_TABLE = "asset_results"
 DONE_STATUSES = ("ok", "empty", "degenerate", "no_grid", "skipped_small")
 FORMULA_START, EOS = 2, 2
@@ -90,11 +96,21 @@ def nfc(s):
     return unicodedata.normalize("NFC", str(s)).strip()
 
 
+def sha256_of(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def download_models(models_dir):
     models_dir.mkdir(parents=True, exist_ok=True)
     for name, min_size in MODEL_FILES.items():
         target = models_dir / name
-        if target.exists() and target.stat().st_size >= min_size:
+        want = MODEL_SHA256.get(name)
+        if target.exists() and target.stat().st_size >= min_size and (not want or sha256_of(target) == want):
             continue
         log(f"دانلود مدل {name} ...")
         tmp = target.with_suffix(target.suffix + ".part")
@@ -107,6 +123,9 @@ def download_models(models_dir):
         if tmp.stat().st_size < min_size:
             tmp.unlink(missing_ok=True)
             raise RuntimeError(f"فایل {name} کامل دریافت نشد")
+        if want and sha256_of(tmp) != want:
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError(f"هش فایل {name} با نسخه‌ی تست‌شده یکی نیست؛ دانلود رد شد")
         tmp.replace(target)
     log("مدل‌های فرمول آماده‌اند.")
 
@@ -548,8 +567,10 @@ def cmd_run(args):
                         crop.save(tmp_png)
                         grids = table_grids(tmp_png)
                         if not grids:
-                            save(db, book_id, page_num, kind, i, box, "no_grid")
+                            status = "no_grid"
+                            save(db, book_id, page_num, kind, i, box, status)
                         else:
+                            status = "ok"
                             ox, oy = crop_box[0], crop_box[1]
                             crop_lines = [((lx1 - ox, ly1 - oy, lx2 - ox, ly2 - oy), t)
                                           for (lx1, ly1, lx2, ly2), t in page_lines
@@ -561,7 +582,7 @@ def cmd_run(args):
                                 tables.append(fill_grid(grid, crop_lines))
                             save(db, book_id, page_num, kind, i, box, "ok",
                                  content=json.dumps(tables, ensure_ascii=False))
-                    stat_key = (kind, status if kind == "formula" else "table")
+                    stat_key = (kind, status)
                     stats[stat_key] = stats.get(stat_key, 0) + 1
                 except Exception as exc:  # یک آیتم خراب نباید کل اجرا را متوقف کند
                     save(db, book_id, page_num, kind, i, box, "error", error=str(exc)[:300])

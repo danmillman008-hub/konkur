@@ -1,0 +1,5 @@
+# مدل‌ها و خروجی‌های اجرای محلی در Git نمی‌آیند
+models/
+*.part
+__pycache__/
+hybrid.log
