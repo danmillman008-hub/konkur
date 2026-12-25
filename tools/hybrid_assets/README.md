@@ -12,7 +12,15 @@
 - فقط صفحات `needs_formula_ocr = 1` و `needs_table_ocr = 1` پردازش می‌شوند.
 - هیچ ستون اصلی بازنویسی نمی‌شود. نتایج در جدول `asset_results` و متن ترکیبی در ستون `pages.text_hybrid` ذخیره می‌شود.
 
-## ترتیب اجرا (روی ویندوز)
+## فقط یک فایل: `ONE_CLICK_RUN.bat` (پیشنهادی)
+1. فایل `ONE_CLICK_RUN.bat` را از این لینک دانلود کنید:
+   https://raw.githubusercontent.com/danmillman008-hub/konkur/arena/a078c27d-konkur/tools/hybrid_assets/ONE_CLICK_RUN.bat
+2. آن را دوبار کلیک کنید. فایل خودش پایتون محیط، وابستگی‌ها، اسکریپت اصلی و مدل‌ها را آماده می‌کند، probe را اجرا می‌کند، **تست ۲۰۰ آیتمی** می‌زند و نتیجه را در `text_hybrid` می‌نویسد.
+3. اگر گزارش درست بود، برای اجرای کامل: `ONE_CLICK_RUN.bat full` را از داخل Command Prompt اجرا کنید (یا فایل را با آرگومان `full` بسازید).
+- پیش‌نیاز: پایتون ۳.۱۱ یا ۳.۱۲ با گزینه‌ی Add to PATH، و Windows 10 یا جدیدتر (برای `curl`).
+- مسیرها در بالای فایل هستند: `ARCH` (پوشه‌ی konkur_archive) و `PDFROOT`. اگر متفاوت است، آن‌ها را تغییر دهید.
+
+## ترتیب اجرای دستی (روش قدیمی)
 1. پوشه‌ی `hybrid_assets` را داخل `F:\کنکور\konkur_archive` کپی کنید.
 2. `install_deps.bat` (فقط یک بار)
 3. `probe.bat`: ساختار را گزارش می‌کند. اگر هشدار «واحد مختصات» یا «بدون PDF» دیدید، خروجی را بفرستید.
