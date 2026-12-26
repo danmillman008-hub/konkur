@@ -1,0 +1,13 @@
+# Download / extraction staging (originals remain in Google Drive)
+google_drive/
+_staging_memory/
+
+# Generated delivery artifacts (packed ZIPs are delivered to the Drive folder)
+_outgoing/
+Konkur-Memory-v*.zip
+
+# memory.py transient files
+next.json
+pending.tmp
+*.tmp
+__pycache__/
